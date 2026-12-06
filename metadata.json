@@ -1,8 +1,8 @@
 {
   "uuid": "liquid-glass-icon@abazic",
   "name": "Liquid Glass Icon",
-  "description": "Renders application icons in the dash and app grid as liquid glass tiles (refraction, rim light, specular highlight).",
-  "shell-version": ["47", "48", "49", "50", "51"],
+  "description": "Adds GNOME Shell backdrop blur and a procedural liquid-glass material to app icons in the overview and dash.",
+  "shell-version": ["51"],
   "settings-schema": "org.gnome.shell.extensions.liquid-glass-icon",
   "url": "https://github.com/abazic/Liquid-Glass-Icon"
 }
