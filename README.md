@@ -1,51 +1,67 @@
 # Liquid Glass Icon
 
-GNOME Shell extension that renders application icons in the dash and app grid
-as liquid glass tiles: squircle shape, edge refraction, rim light and specular
-highlights.
+GNOME Shell 51 extension that wraps application icons in a procedural liquid-glass tile.
 
-## How it works
+## Rendering architecture
 
-- `extension.js` patches `AppDisplay.AppIcon.prototype._createIcon` with
-  `InjectionManager`, so both the app grid and the dash get the effect. The
-  patch is removed cleanly in `disable()`.
-- `glassTile.js` wraps the real app icon in a translucent tile.
-- `glassEffect.js` is a `Clutter.ShaderEffect` (GLSL fragment shader) that
-  masks the tile to a squircle and adds the refraction / rim / highlight.
-- `prefs.js` + `schemas/` provide live settings.
+Each app icon is composed from three independent actors:
 
-## Install (development)
+1. **Backdrop** — a transparent St.Widget with Shell.BlurEffect in
+   Shell.BlurMode.BACKGROUND. This blurs the scene behind the tile, following
+   the same GNOME Shell API pattern used by blur extensions.
+2. **Glass material** — a dedicated overlay with a GNOME 51
+   Clutter.ShaderEffect backed by Cogl.Snippet. It adds a squircle mask,
+   directional Fresnel-style rim lighting, specular glints, a cool glass tint,
+   and a subtle edge caustic.
+3. **Original icon** — the icon actor returned by GNOME's original
+   AppIcon._createIcon() is kept intact and drawn sharply above the glass.
 
-```bash
+The AppIcon hook covers app-grid icons and app-search result icons in the
+Activities Overview. DashIcon inherits from AppIcon, so the same hook covers
+Dash icons. Existing icons are refreshed through BaseIcon.update() when
+settings change and when the extension is enabled or disabled.
+
+## Important rendering limitation
+
+Shell.BlurEffect provides real background blur. A regular
+Clutter.ShaderEffect, however, receives the actor's own content; it does not
+provide arbitrary sampling of the desktop framebuffer at displaced UV
+coordinates. The current GNOME 51 implementation therefore renders a
+refractive-looking edge caustic and directional reflections over a genuinely
+blurred backdrop, but it does **not** claim physically accurate pixel
+displacement of the scene behind the tile. True scene refraction would require
+a separate backdrop capture/texture pipeline.
+
+## Settings
+
+- Apply to App Grid / Overview search and Dash independently
+- Background blur radius and brightness
+- Edge lens, rim light, specular highlight and glass tint
+- Squircle radius and original icon scale
+
+## Development install
+
+~~~bash
 mkdir -p ~/.local/share/gnome-shell/extensions/liquid-glass-icon@abazic
-cp -r metadata.json extension.js glassEffect.js glassTile.js prefs.js \
+cp -r metadata.json extension.js backdrop.js glassEffect.js glassTile.js prefs.js \
       stylesheet.css schemas \
       ~/.local/share/gnome-shell/extensions/liquid-glass-icon@abazic/
 
 cd ~/.local/share/gnome-shell/extensions/liquid-glass-icon@abazic
 glib-compile-schemas schemas/
-
 gnome-extensions enable liquid-glass-icon@abazic
-```
+~~~
 
-Test in a nested session first so a bug cannot take down the real shell:
+Test in a nested session before enabling it in the primary desktop session:
 
-```bash
-dbus-run-session gnome-shell --devkit      # GNOME 49+
-dbus-run-session gnome-shell --nested --wayland   # older versions
+~~~bash
+dbus-run-session gnome-shell --devkit
 journalctl -f -o cat /usr/bin/gnome-shell
-```
+~~~
 
-## Packaging
+## API target
 
-```bash
-gnome-extensions pack --force --extra-source=glassEffect.js --extra-source=glassTile.js .
-```
-
-## Known limits
-
-- The shader only sees the tile's own pixels, so it cannot refract the
-  wallpaper behind it.
-- Internal method names (`_createIcon`, `_createIconTexture`) can change between
-  GNOME versions; check `js/ui/appDisplay.js` and `js/ui/iconGrid.js` if the
-  extension stops working after an upgrade.
+- GNOME Shell 51
+- GJS / ES modules
+- Shell.BlurEffect with Shell.BlurMode.BACKGROUND
+- Clutter.ShaderEffect with Cogl.Snippet
