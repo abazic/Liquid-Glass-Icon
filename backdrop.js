@@ -16,7 +16,7 @@ export function createBackdrop(settings) {
 
     const blur = new Shell.BlurEffect({
         brightness: settings.get_double('blur-brightness'),
-        radius: settings.get_double('blur-radius'),
+        radius: Math.round(settings.get_double('blur-radius')),
         mode: Shell.BlurMode.BACKGROUND,
     });
 
