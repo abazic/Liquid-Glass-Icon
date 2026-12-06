@@ -7,12 +7,15 @@ indexes theme directories once per theme. It does not modify system files.
 from __future__ import annotations
 
 import configparser
+import json
 import os
 import subprocess
 from pathlib import Path
 from typing import Any
 
 HOME = Path.home()
+DATA_HOME = Path(os.environ.get("XDG_DATA_HOME", HOME / ".local/share"))
+MANIFEST_PATH = DATA_HOME / "liquid-glass" / "manifest.json"
 SUPPORTED_EXTENSIONS = (".png", ".svg", ".xpm", ".webp")
 APP_DIRS = [
     HOME / ".local/share/applications",
@@ -84,7 +87,7 @@ def theme_chain(theme_name: str, bases: list[Path]) -> list[str]:
     """Return the active theme followed by inherited themes, without cycles."""
     ordered: list[str] = []
     visited: set[str] = set()
-    queue = [theme_name, "hicolor"]
+    queue = [theme_name]
 
     while queue:
         name = queue.pop(0)
@@ -103,6 +106,10 @@ def theme_chain(theme_name: str, bases: list[Path]) -> list[str]:
 
         inherits, _ = _read_theme_index(theme_dir)
         queue.extend(parent for parent in inherits if parent not in visited)
+
+    # hicolor is the freedesktop fallback and should come after theme parents.
+    if "hicolor" not in visited:
+        ordered.append("hicolor")
 
     return ordered
 
