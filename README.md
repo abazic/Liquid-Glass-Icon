@@ -65,3 +65,27 @@ journalctl -f -o cat /usr/bin/gnome-shell
 - GJS / ES modules
 - Shell.BlurEffect with Shell.BlurMode.BACKGROUND
 - Clutter.ShaderEffect with Cogl.Snippet
+
+## Optional procedural icon-theme generator
+
+The GNOME Shell extension keeps its live GLSL glass treatment for the app grid
+and dash. This branch also adds an optional offline Python engine that generates
+a user-local `LiquidGlass` icon theme from installed desktop applications.
+
+On Arch Linux:
+
+```sh
+sudo pacman -S --needed python python-pillow python-cairosvg
+python engine/discovery.py
+python engine/generate.py
+```
+
+Generated assets and the cache manifest are stored under
+`~/.local/share/icons/LiquidGlass/` and
+`~/.local/share/liquid-glass/`. The generator never modifies system icon
+files. See [engine/README.md](engine/README.md) for options, limitations,
+cache behavior, and manual theme activation.
+
+The generated icon theme is an optional companion to the Shell shader, not a
+replacement for it. Automatic theme activation and lifecycle management are
+not yet wired into the extension.
