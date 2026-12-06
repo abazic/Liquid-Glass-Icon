@@ -1,5 +1,16 @@
-/* Per-tile style (gradient, radius) is set from code so it can follow the settings. */
+/* The backdrop is blurred by Shell.BlurEffect in BACKGROUND mode. */
 .liquid-glass-tile {
     padding: 0;
     margin: 0;
+}
+
+.liquid-glass-backdrop {
+    background-color: rgba(218, 232, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 26%;
+}
+
+.liquid-glass-overlay {
+    background-color: rgba(255, 255, 255, 0.002);
+    border-radius: 26%;
 }
