@@ -59,8 +59,13 @@ class LiquidGlassTile extends St.Widget {
         const radius = settings.get_double('corner-radius') * 100.0;
         const scale = settings.get_double('icon-scale');
         const iconSize = Math.max(1, Math.round(this._iconSize * scale));
+        const blurRadius = Math.max(0, Math.round(settings.get_double('blur-radius')));
 
-        this._blur.set_radius(Math.round(settings.get_double('blur-radius')));
+        // BACKGROUND blur cannot reuse a cached backdrop and is comparatively
+        // expensive. Disable the effect entirely at zero instead of keeping an
+        // active offscreen effect that produces no visible blur.
+        this._blur.set_enabled(blurRadius > 0);
+        this._blur.set_radius(blurRadius);
         this._blur.set_brightness(settings.get_double('blur-brightness'));
 
         this._backdrop.set_style(
