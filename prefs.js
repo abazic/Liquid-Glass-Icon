@@ -16,17 +16,22 @@ export default class LiquidGlassIconPrefs extends ExtensionPreferences {
 
         const where = new Adw.PreferencesGroup({title: 'Apply to'});
         page.add(where);
+        this._addSwitch(where, settings, 'apply-to-grid', 'App Grid and Overview search');
         this._addSwitch(where, settings, 'apply-to-dash', 'Dash');
-        this._addSwitch(where, settings, 'apply-to-grid', 'App grid');
 
-        const look = new Adw.PreferencesGroup({title: 'Look'});
+        const blur = new Adw.PreferencesGroup({title: 'Backdrop'});
+        page.add(blur);
+        this._addSpin(blur, settings, 'blur-radius', 'Background blur', 'Blur radius behind each glass tile', 0, 48, 1, 0);
+        this._addSpin(blur, settings, 'blur-brightness', 'Backdrop brightness', 'Brightness of the blurred scene', 0.4, 1.2, 0.05, 2);
+
+        const look = new Adw.PreferencesGroup({title: 'Glass material'});
         page.add(look);
-        this._addSpin(look, settings, 'refraction', 'Refraction', 'How much the edge bends the icon', 0, 0.4, 0.01, 2);
-        this._addSpin(look, settings, 'rim-strength', 'Rim light', 'Brightness of the glass edge', 0, 2, 0.05, 2);
-        this._addSpin(look, settings, 'specular-strength', 'Specular highlight', 'Strength of the corner glints', 0, 2, 0.05, 2);
-        this._addSpin(look, settings, 'tint-opacity', 'Tint opacity', 'Whiteness of the glass body', 0, 0.5, 0.01, 2);
-        this._addSpin(look, settings, 'corner-radius', 'Corner radius', 'Fraction of the tile size', 0.05, 0.5, 0.01, 2);
-        this._addSpin(look, settings, 'icon-scale', 'Icon scale', 'Size of the app icon inside the tile', 0.4, 1, 0.01, 2);
+        this._addSpin(look, settings, 'refraction', 'Edge lens', 'Strength of the refractive-looking edge caustic', 0, 0.4, 0.01, 2);
+        this._addSpin(look, settings, 'rim-strength', 'Rim light', 'Directional light along the glass edge', 0, 2, 0.05, 2);
+        this._addSpin(look, settings, 'specular-strength', 'Specular highlight', 'Strength of the glass reflections', 0, 2, 0.05, 2);
+        this._addSpin(look, settings, 'tint-opacity', 'Glass tint', 'Opacity of the cool translucent glass body', 0, 0.5, 0.01, 2);
+        this._addSpin(look, settings, 'corner-radius', 'Squircle radius', 'Corner rounding as a fraction of tile size', 0.05, 0.5, 0.01, 2);
+        this._addSpin(look, settings, 'icon-scale', 'Icon scale', 'Size of the original app icon inside the tile', 0.4, 1, 0.01, 2);
     }
 
     _addSwitch(group, settings, key, title) {
