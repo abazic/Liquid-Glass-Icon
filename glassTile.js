@@ -60,7 +60,7 @@ class LiquidGlassTile extends St.Widget {
         const scale = settings.get_double('icon-scale');
         const iconSize = Math.max(1, Math.round(this._iconSize * scale));
 
-        this._blur.set_radius(settings.get_double('blur-radius'));
+        this._blur.set_radius(Math.round(settings.get_double('blur-radius')));
         this._blur.set_brightness(settings.get_double('blur-brightness'));
 
         this._backdrop.set_style(
