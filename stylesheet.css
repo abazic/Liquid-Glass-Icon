@@ -1,0 +1,5 @@
+/* Per-tile style (gradient, radius) is set from code so it can follow the settings. */
+.liquid-glass-tile {
+    padding: 0;
+    margin: 0;
+}
