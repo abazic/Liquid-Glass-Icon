@@ -1,5 +1,6 @@
 import {Extension, InjectionManager} from 'resource:///org/gnome/shell/extensions/extension.js';
 import * as AppDisplay from 'resource:///org/gnome/shell/ui/appDisplay.js';
+import * as Dash from 'resource:///org/gnome/shell/ui/dash.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {GlassTile} from './glassTile.js';
@@ -16,7 +17,7 @@ export default class LiquidGlassIcon extends Extension {
         this._injections.overrideMethod(AppDisplay.AppIcon.prototype, '_createIcon',
             original => function (iconSize) {
                 // `this` is the AppIcon instance
-                const isDash = this.constructor.name === 'DashIcon';
+                const isDash = this instanceof Dash.DashIcon;
                 const key = isDash ? 'apply-to-dash' : 'apply-to-grid';
 
                 if (!self._settings.get_boolean(key))
