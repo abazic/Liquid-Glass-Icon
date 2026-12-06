@@ -12,7 +12,7 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
-from PIL import Image, ImageDraw, ImageFilter, ImageOps
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageOps
 
 try:
     import cairosvg
@@ -98,7 +98,7 @@ def render_glass(source: Image.Image, size: int, radius: int) -> Image.Image:
         (235, 246, 255, 42),
         (135, 190, 255, 16),
     )
-    tint.putalpha(ImageOps.multiply(tint.getchannel("A"), mask))
+    tint.putalpha(ImageChops.multiply(tint.getchannel("A"), mask))
     canvas.alpha_composite(tint)
 
     # Broad top reflection, clipped to the glass silhouette.
@@ -113,7 +113,7 @@ def render_glass(source: Image.Image, size: int, radius: int) -> Image.Image:
     reflection = reflection.filter(
         ImageFilter.GaussianBlur(max(1, round(size * 0.045)))
     )
-    reflection.putalpha(ImageOps.multiply(reflection.getchannel("A"), mask))
+    reflection.putalpha(ImageChops.multiply(reflection.getchannel("A"), mask))
     canvas.alpha_composite(reflection)
 
     # Narrow directional specular streak.
@@ -128,7 +128,7 @@ def render_glass(source: Image.Image, size: int, radius: int) -> Image.Image:
         joint="curve",
     )
     streak = streak.filter(ImageFilter.GaussianBlur(max(1, round(size * 0.012))))
-    streak.putalpha(ImageOps.multiply(streak.getchannel("A"), mask))
+    streak.putalpha(ImageChops.multiply(streak.getchannel("A"), mask))
     canvas.alpha_composite(streak)
 
     # Inner rim and lower-edge reflection.
@@ -146,10 +146,10 @@ def render_glass(source: Image.Image, size: int, radius: int) -> Image.Image:
         start=18, end=162, fill=(255, 255, 255, 120),
         width=max(1, round(size * 0.012)),
     )
-    bevel.putalpha(ImageOps.multiply(bevel.getchannel("A"), mask))
+    bevel.putalpha(ImageChops.multiply(bevel.getchannel("A"), mask))
     canvas.alpha_composite(bevel)
 
-    canvas.putalpha(ImageOps.multiply(canvas.getchannel("A"), mask))
+    canvas.putalpha(ImageChops.multiply(canvas.getchannel("A"), mask))
     return canvas
 
 
@@ -220,10 +220,10 @@ def generate(force: bool = False, size: int = DEFAULT_SIZE,
         raise ValueError("radius must be positive and less than half the size")
 
     applications = discover_applications()
+    previous = _load_manifest()
     parent_theme = parent_theme or current_icon_theme()
     _write_theme(parent_theme)
 
-    previous = _load_manifest()
     previous_icons = previous.get("icons", {})
     next_icons: dict[str, Any] = {}
     collisions: dict[str, list[str]] = {}
