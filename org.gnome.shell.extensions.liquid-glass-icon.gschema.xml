@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="org.gnome.shell.extensions.liquid-glass-icon"
+          path="/org/gnome/shell/extensions/liquid-glass-icon/">
+
+    <key name="apply-to-dash" type="b">
+      <default>true</default>
+      <summary>Apply glass to dash icons</summary>
+    </key>
+
+    <key name="apply-to-grid" type="b">
+      <default>true</default>
+      <summary>Apply glass to app grid icons</summary>
+    </key>
+
+    <key name="refraction" type="d">
+      <range min="0.0" max="0.4"/>
+      <default>0.12</default>
+      <summary>Edge refraction amount</summary>
+    </key>
+
+    <key name="rim-strength" type="d">
+      <range min="0.0" max="2.0"/>
+      <default>0.9</default>
+      <summary>Rim light strength</summary>
+    </key>
+
+    <key name="specular-strength" type="d">
+      <range min="0.0" max="2.0"/>
+      <default>0.6</default>
+      <summary>Specular highlight strength</summary>
+    </key>
+
+    <key name="tint-opacity" type="d">
+      <range min="0.0" max="0.5"/>
+      <default>0.12</default>
+      <summary>Opacity of the glass tint</summary>
+    </key>
+
+    <key name="corner-radius" type="d">
+      <range min="0.05" max="0.5"/>
+      <default>0.24</default>
+      <summary>Corner radius as a fraction of tile size</summary>
+    </key>
+
+    <key name="icon-scale" type="d">
+      <range min="0.4" max="1.0"/>
+      <default>0.68</default>
+      <summary>App icon size relative to the tile</summary>
+    </key>
+  </schema>
+</schemalist>
