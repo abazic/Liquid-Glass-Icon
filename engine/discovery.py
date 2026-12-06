@@ -49,7 +49,13 @@ def current_icon_theme() -> str:
             ["gsettings", "get", "org.gnome.desktop.interface", "icon-theme"],
             check=True, capture_output=True, text=True, timeout=3,
         )
-        value = result.stdout.strip().strip("'\"")
+        value = result.stdout.strip().strip("'\\\"")
+        if value == "LiquidGlass":
+            try:
+                manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
+                value = manifest.get("source_theme") or "Adwaita"
+            except (OSError, json.JSONDecodeError):
+                value = "Adwaita"
         if value:
             return value
     except (OSError, subprocess.SubprocessError):
